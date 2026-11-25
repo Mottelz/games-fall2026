@@ -16,8 +16,8 @@ function Player.update(p, dt, solids)
     local k = love.keyboard
     local move = 0
 
-    if k.isDown("left", "a") then move = move - 1 end
-    if k.isDown("right", "d") then move = move + 1 end
+    if k.isDown("left", "a") then move = -1 end
+    if k.isDown("right", "d") then move = 1 end
     p.vx = move * SPEED
 
     p.x = p.x + p.vx * dt
