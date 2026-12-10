@@ -1,9 +1,8 @@
-local Collision = require("collision")
 local Player = {}
+local Physics = require("physics")
 
 local SPEED = 250
 local JUMP = -600
-local GRAVITY = 1500
 
 function Player.new(x, y)
   return {
@@ -12,7 +11,7 @@ function Player.new(x, y)
   }
 end
 
-function Player.update(p, dt, solids)
+function Player.update(p, dt, map)
     local k = love.keyboard
     local move = 0
 
@@ -20,33 +19,8 @@ function Player.update(p, dt, solids)
     if k.isDown("right", "d") then move = 1 end
     p.vx = move * SPEED
 
-    p.x = p.x + p.vx * dt
-    for _, s in ipairs(solids) do
-        if Collision.overlap(p, s) then
-            if p.vx > 0 then
-                p.x = s.x - p.w
-            else
-                p.x = s.x + s.w
-            end
-        end
-    end
-
-    p.vy = p.vy + GRAVITY * dt
-    p.y = p.y + p.vy * dt
-    p.onGround = false
-    for _, s in ipairs(solids) do
-        if Collision.overlap(p, s) then
-            if p.vy > 0 then
-                p.y = s.y - p.h
-                -- landed on top
-                p.onGround = true
-            else
-                p.y = s.y + s.h
-                -- bumped the underside
-            end
-            p.vy = 0
-        end
-    end
+    Physics.step(p, dt, map)
+    p.invulnerable = math.max(0, p.invulnerable - dt)
 end
 
 function Player.jump(p)
@@ -58,8 +32,14 @@ function Player.releaseJump(p)
 end
 
 function Player.draw(p)
+    local blink = math.floor(p.invulnerable * 12) % 2 == 0
+    if p.invulnerable > 0 and blink then return end
     love.graphics.setColor(0.36, 0.84, 0.66)
     love.graphics.rectangle("fill", p.x, p.y, p.w, p.h)
+end
+
+function Player.bounce(p)
+    p.vy = -450
 end
 
 return Player
